@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nantanuch-Flower Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: linear-gradient(135deg, #8B5CF6, #EA580C); min-height: 100vh; }
+        .card { background: rgba(255, 255, 255, 0.9); border-radius: 10px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .btn-purple { background-color: #8B5CF6; color: white; }
+        .btn-purple:hover { background-color: #7C3AED; }
+        .btn-orange { background-color: #EA580C; color: white; }
+        .btn-orange:hover { background-color: #DC2626; }
+    </style>
+</head>
+<body class="font-sans">
+    <div class="container mx-auto px-4 py-8">
+        {% if page == 'home' %}
+            <h1 class="text-4xl font-bold text-center text-white mb-8">Nantanuch-Flower Store</h1>
+
+            <!-- Categories Section -->
+            <div class="mb-8">
+                <h2 class="text-2xl font-semibold text-white mb-4">Categories</h2>
+                <div class="flex flex-wrap gap-4 mb-4">
+                    <a href="{{ url_for('add_category') }}" class="btn-purple px-4 py-2 rounded">Add Category</a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {% for category in categories %}
+                        <div class="card p-4">
+                            <h3 class="text-xl font-semibold text-purple-800">{{ category.name }}</h3>
+                            <div class="mt-2">
+                                <a href="{{ url_for('edit_category', id=category.id) }}" class="btn-purple px-3 py-1 rounded text-sm mr-2">Edit</a>
+                                <a href="{{ url_for('delete_category', id=category.id) }}" class="btn-orange px-3 py-1 rounded text-sm" onclick="return confirm('Are you sure?')">Delete</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Flowers Section -->
+            <div>
+                <h2 class="text-2xl font-semibold text-white mb-4">Flowers</h2>
+                <div class="flex flex-wrap gap-4 mb-4">
+                    <a href="{{ url_for('add_flower') }}" class="btn-purple px-4 py-2 rounded">Add Flower</a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {% for flower in flowers %}
+                        <div class="card p-4">
+                            {% if flower.image_url %}
+                                <img src="{{ flower.image_url }}" alt="{{ flower.name }}" class="w-full h-48 object-cover rounded mb-4">
+                            {% else %}
+                                <img src="https://via.placeholder.com/300x200/8B5CF6/EA580C?text={{ flower.name }}" alt="{{ flower.name }}" class="w-full h-48 object-cover rounded mb-4">
+                            {% endif %}
+                            <h3 class="text-xl font-semibold text-purple-800">{{ flower.name }}</h3>
+                            <p class="text-orange-600 font-medium">{{ flower.category_name }}</p>
+                            <p class="text-gray-600 mt-2">{{ flower.description }}</p>
+                            <p class="text-lg font-bold text-purple-800 mt-2">฿{{ flower.price }}</p>
+                            <p class="text-sm text-gray-500">Stock: {{ flower.stock }}</p>
+                            <div class="mt-4">
+                                <a href="{{ url_for('edit_flower', id=flower.id) }}" class="btn-purple px-3 py-1 rounded text-sm mr-2">Edit</a>
+                                <a href="{{ url_for('delete_flower', id=flower.id) }}" class="btn-orange px-3 py-1 rounded text-sm" onclick="return confirm('Are you sure?')">Delete</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% elif page == 'add_category' %}
+            <h1 class="text-3xl font-bold text-center text-white mb-8">Add Category</h1>
+            <div class="max-w-md mx-auto card p-6">
+                <form method="post">
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Category Name</label>
+                        <input type="text" name="name" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                    </div>
+                    <button type="submit" class="btn-purple px-4 py-2 rounded w-full">Add Category</button>
+                </form>
+                <a href="{{ url_for('index') }}" class="btn-orange px-4 py-2 rounded w-full mt-4 block text-center">Back to Home</a>
+            </div>
+        {% elif page == 'edit_category' %}
+            <h1 class="text-3xl font-bold text-center text-white mb-8">Edit Category</h1>
+            <div class="max-w-md mx-auto card p-6">
+                <form method="post">
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Category Name</label>
+                        <input type="text" name="name" value="{{ category.name }}" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                    </div>
+                    <button type="submit" class="btn-purple px-4 py-2 rounded w-full">Update Category</button>
+                </form>
+                <a href="{{ url_for('index') }}" class="btn-orange px-4 py-2 rounded w-full mt-4 block text-center">Back to Home</a>
+            </div>
+        {% elif page == 'add_flower' %}
+            <h1 class="text-3xl font-bold text-center text-white mb-8">Add Flower</h1>
+            <div class="max-w-md mx-auto card p-6">
+                <form method="post" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Flower Name</label>
+                        <input type="text" name="name" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Category</label>
+                        <select name="category_id" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                            {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Price</label>
+                        <input type="number" step="0.01" name="price" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Description</label>
+                        <textarea name="description" class="w-full px-3 py-2 border border-gray-300 rounded"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Stock</label>
+                        <input type="number" name="stock" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Flower Image</label>
+                        <input type="file" name="file" accept="image/png,image/jpg,image/jpeg,image/gif,image/webp" class="w-full px-3 py-2 border border-gray-300 rounded">
+                        <p class="text-xs text-gray-500 mt-1">Supported formats: PNG, JPG, JPEG, GIF, WebP (Max 16MB)</p>
+                    </div>
+                    <button type="submit" class="btn-purple px-4 py-2 rounded w-full">Add Flower</button>
+                </form>
+                <a href="{{ url_for('index') }}" class="btn-orange px-4 py-2 rounded w-full mt-4 block text-center">Back to Home</a>
+            </div>
+        {% elif page == 'edit_flower' %}
+            <h1 class="text-3xl font-bold text-center text-white mb-8">Edit Flower</h1>
+            <div class="max-w-md mx-auto card p-6">
+                <form method="post" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Current Image</label>
+                        {% if flower.image_url %}
+                            <img src="{{ flower.image_url }}" alt="{{ flower.name }}" class="w-full h-40 object-cover rounded mb-2">
+                        {% else %}
+                            <p class="text-gray-500 text-sm">No image uploaded</p>
+                        {% endif %}
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Flower Name</label>
+                        <input type="text" name="name" value="{{ flower.name }}" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Category</label>
+                        <select name="category_id" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" {% if category.id == flower.category_id %}selected{% endif %}>{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Price</label>
+                        <input type="number" step="0.01" name="price" value="{{ flower.price }}" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Description</label>
+                        <textarea name="description" class="w-full px-3 py-2 border border-gray-300 rounded">{{ flower.description }}</textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Stock</label>
+                        <input type="number" name="stock" value="{{ flower.stock }}" required class="w-full px-3 py-2 border border-gray-300 rounded">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-purple-800 font-semibold mb-2">Update Image (Optional)</label>
+                        <input type="file" name="file" accept="image/png,image/jpg,image/jpeg,image/gif,image/webp" class="w-full px-3 py-2 border border-gray-300 rounded">
+                        <p class="text-xs text-gray-500 mt-1">Leave empty to keep current image. Supported formats: PNG, JPG, JPEG, GIF, WebP (Max 16MB)</p>
+                    </div>
+                    <button type="submit" class="btn-purple px-4 py-2 rounded w-full">Update Flower</button>
+                </form>
+                <a href="{{ url_for('index') }}" class="btn-orange px-4 py-2 rounded w-full mt-4 block text-center">Back to Home</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
